@@ -2,6 +2,7 @@ name: opentofu
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
   push:
@@ -25,3 +26,10 @@ jobs:
       gcp-service-account: terraformer@makeitworkcloud.iam.gserviceaccount.com
     secrets:
       CHART_UPDATER_GITHUB_APP_PRIVATE_KEY: ${{ secrets.CHART_UPDATER_GITHUB_APP_PRIVATE_KEY }}
+
+  factory-review:
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && !github.event.pull_request.draft
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: makeitworkcloud/shared-workflows/.github/workflows/factory-pr-review.yml@main
